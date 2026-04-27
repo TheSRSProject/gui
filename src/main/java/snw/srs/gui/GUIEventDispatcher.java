@@ -2,6 +2,9 @@ package snw.srs.gui;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.ints.IntSets;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -66,15 +69,15 @@ public final class GUIEventDispatcher implements Listener {
             if (!gui.getPlugin().equals(plugin)) {
                 return;
             }
-            boolean cancel;
-            final GUIButtonHelper helper = gui.getButtonHelperOptionally().orElse(null);
-            if (helper != null) {
-                cancel = !e.getInventorySlots().stream().allMatch(helper::isJustItemSlot);
-            } else {
-                cancel = true;
+            if (gui.isDisposed()) {
+                return;
             }
-            if (cancel) {
-                e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player dragger) {
+                IntSet slots = IntSets.unmodifiable(new IntOpenHashSet(e.getInventorySlots()));
+                GUIClickResult result = gui.handleDrag(dragger, slots);
+                if (result != GUIClickResult.ALLOW_CLICK) {
+                    e.setCancelled(true);
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package snw.srs.gui;
 
 import com.google.common.collect.ImmutableList;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -130,6 +131,16 @@ public abstract class AbstractPluginGUI implements InventoryHolder, Disposable {
             return buttonHelper.handleClick(clicker, slot, clickType);
         }
         return GUIClickResult.NOP;
+    }
+
+    public GUIClickResult handleDrag(Player dragger, IntSet inventorySlots) {
+        if (disposed) {
+            return GUIClickResult.CANCEL_CLICK;
+        }
+        if (buttonHelper != null && inventorySlots.intStream().allMatch(buttonHelper::isJustItemSlot)) {
+            return GUIClickResult.ALLOW_CLICK;
+        }
+        return GUIClickResult.CANCEL_CLICK;
     }
 
     public void handleClose() {
